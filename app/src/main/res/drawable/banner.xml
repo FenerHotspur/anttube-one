@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180dp TV banner: charcoal plate + ANTTUBE ONE mark (vector, no bitmap cost) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#111214" android:pathData="M0,0h320v180h-320z"/>
+    <path android:fillColor="#1C1E22" android:pathData="M0,120h320v60h-320z"/>
+    <path android:fillColor="#E8B04A" android:pathData="M28,62 l20,-34 l20,34 z M34,62 h28 v6 h-28z"/>
+    <path android:fillColor="#F2EFE8" android:pathData="M86,34h6v28h-6z M98,34h6v28h-6z M110,34h20v6h-7v22h-6v-22h-7z M136,34h20v6h-7v22h-6v-22h-7z M162,34h6v22h10v-22h6v28h-22z M190,34h18v6h-12v5h10v5h-10v6h12v6h-18z"/>
+    <path android:fillColor="#E8B04A" android:pathData="M28,134h264v3h-264z"/>
+    <path android:fillColor="#8A8A90" android:pathData="M28,146h40v4h-40z M76,146h70v4h-70z"/>
+</vector>

@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'dk.anttube.one'
+    compileSdk((project.findProperty('csdk') ?: '34') as int)
+    if (project.findProperty('btools')) buildToolsVersion project.findProperty('btools')
+    defaultConfig {
+        applicationId 'dk.anttube.one'
+        minSdk 24
+        targetSdk 34
+        versionCode 7
+        versionName '2.4'
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.debug   // personal sideload build; replace with your own key for distribution
+        }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }  // Unity SDK ships an 'android-37.0' folder lint can't parse
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // Ship only what the 32-bit Thomson needs (no native code anyway, keeps APK tiny)
+}
