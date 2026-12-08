@@ -7,7 +7,7 @@
 **A fast, lightweight Android TV launcher with six themes, an App Switcher and a Control Center.**<br>
 Pure Java on Android Views: no AndroidX, no Compose, no third-party libraries. The APK is about 200 KB.
 
-[![Download APK](https://img.shields.io/badge/Download-APK%20v2.4-E8B04A?style=for-the-badge&logo=android&logoColor=white)](../../releases/latest)
+[![Download APK](https://img.shields.io/badge/Download-APK%20v2.4-E8B04A?style=for-the-badge&logo=android&logoColor=white)](downloads/AntTubeOne-2.4.apk?raw=1)
 &nbsp;
 ![Android TV](https://img.shields.io/badge/Android%20TV-7%20→%2014-3DDC84?style=for-the-badge&logo=androidtv&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
@@ -106,7 +106,9 @@ Full reports: [`docs/REPORT_v2.1.md`](docs/REPORT_v2.1.md) · [`docs/REPORT_v2.4
 
 ## 📥 Install
 
-**Easiest:** download the APK from [**Releases**](../../releases/latest) and sideload it (for example with *Downloader* or *Send Files to TV*).
+**Easiest:** download [**`downloads/AntTubeOne-2.4.apk`**](downloads/AntTubeOne-2.4.apk?raw=1) and sideload it (for example with *Downloader* or *Send Files to TV*).
+
+<sub>SHA-256: `71743685ee61d87ad36d54fa9a4a6368391673dbda22554dc0751776bd8d209c`</sub>
 
 **With ADB:**
 ```bash

@@ -9,3 +9,4 @@ backups/
 *.keystore
 .idea/
 *.iml
+!downloads/*.apk
