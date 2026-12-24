@@ -66,7 +66,7 @@ public final class SignalTheme implements HomeTheme {
             src.add(tile(host.sys().inputLabel(in).toUpperCase(Locale.ROOT), TvSystem.typeName(in.getType()) + " · VIA TV APP", true, () -> host.sys().switchToInput(in)));
         }
         if (hdmi == 0) for (int n = 1; n <= 3; n++)
-            src.add(tile("HDMI " + n, "NOT EXPOSED · SEE CTRL", false, () -> host.openControlCenter("sources")));
+            src.add(tile("HDMI " + n, "NOT EXPOSED", false, () -> host.openControlCenter("sources")));
         final AppEntry live = host.apps().byRole.get("livetv");
         src.add(tile("LIVE TV", live != null ? "VIA TV APP" : "NOT FOUND", live != null, () -> { if (live != null) host.launch(live); else host.openControlCenter("sources"); }));
         y = grid(src, x0, y, 4);

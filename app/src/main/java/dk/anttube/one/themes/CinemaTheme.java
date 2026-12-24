@@ -86,7 +86,7 @@ public final class CinemaTheme implements HomeTheme {
         root.addView(meta, Ui.at(dp(420), -2, dp(56), dp(196)));
 
         rowsBox = new LinearLayout(c); rowsBox.setOrientation(LinearLayout.VERTICAL); rowsBox.setClipChildren(false);
-        root.addView(rowsBox, Ui.at(-1, -2, 0, dp(306)));
+        root.addView(rowsBox, Ui.at(-1, dp(900), 0, dp(306))); // tall on purpose: with wrap_content the box stops at the screen edge and the lower rows were focusable but never drawn
         AppRepo a = host.apps();
         List<AppEntry> cont = a.recents(host.recents(), 10, false);
         if (!cont.isEmpty()) addRow("Continue", cont, null);
@@ -142,7 +142,7 @@ public final class CinemaTheme implements HomeTheme {
             });
         } else {
             LinearLayout fb = new LinearLayout(c); fb.setOrientation(LinearLayout.VERTICAL); fb.setGravity(Gravity.CENTER);
-            fb.addView(Ui.text(c, label, 12, 0x99F3ECE2, Ui.SERIF));
+            fb.addView(Ui.text(c, label, 12, 0x99F3ECE2, Ui.SERIF), Ui.lin(-2, -2, 0, 0, 0, 0));
             fb.addView(Ui.text(c, "not installed", 9.5f, 0x99F3ECE2, Ui.REG), Ui.lin(-2, -2, 0, dp(4), 0, 0));
             f.addView(fb, new FrameLayout.LayoutParams(-1, -1));
             f.setBackground(Ui.round(0xFF100C12, 3, 0xFF2A2430, 1)); // dimmed by colour, not view alpha (alpha + outline clip cut the text)
@@ -221,7 +221,9 @@ public final class CinemaTheme implements HomeTheme {
         float ty = -Math.max(0, Math.min(i, rows.size() - 1) - 1) * dp(ROW_PITCH) - (i >= 2 ? dp(40) : 0);
         rowsBox.animate().translationY(ty).setDuration(200).start();
         float fa = i >= 2 ? 0f : 1f;
-        if (fa != featuredTarget) { featuredTarget = fa; featured.animate().alpha(fa).setDuration(200).withLayer().start(); } // track the target, not getAlpha(): a queued fade may not have started yet
+        if (fa != featuredTarget) { featuredTarget = fa; featured.animate().alpha(fa).setDuration(200).withLayer().start();
+            for (View t : new View[]{kicker, title, meta}) t.animate().alpha(fa).setDuration(160).start(); } // the rows slide up here: no text under them
+        // track the target, not getAlpha(): a queued fade may not have started yet
     }
 
     private int rowOf(View f) { for (int i = 0; i < rows.size(); i++) if (rows.get(i).owns(f)) return i; return -1; }

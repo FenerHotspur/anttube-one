@@ -276,6 +276,8 @@ public final class BladeTheme implements HomeTheme {
         row.setOnFocusChangeListener((v, has) -> {
             if (has && bg[1] == null) bg[1] = rowBg(true);
             v.setBackground(has ? bg[1] : bg[0]);
+            t.setTextColor(has ? 0xFF16400D : r.a == null ? 0x99FFFFFF : 0xFFFFFFFF); // white on the near-white focus bar was unreadable
+            t.setShadowLayer(has ? 0 : dp(1.5f), 0, has ? 0 : dp(1), 0x55000000);
             if (has) { descTitle.setText(r.t); descBody.setText(r.d); if (r.app != null) host.icons().into(cardIcon, r.app, IconCache.ICON, dp(50), dp(50)); else cardIcon.setImageDrawable(new Glyph(r.glyph)); }
         });
         row.setOnClickListener(v -> { if (r.a != null) r.a.run(); });

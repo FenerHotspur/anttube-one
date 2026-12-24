@@ -78,7 +78,7 @@ public final class OriginalTheme implements HomeTheme {
 
         // rows: Integrated · Favourites · All applications (vertical carousel, 2 rows visible)
         rowsBox = new LinearLayout(c); rowsBox.setOrientation(LinearLayout.VERTICAL); rowsBox.setClipChildren(false);
-        root.addView(rowsBox, Ui.at(-1, -2, 0, dp(236)));
+        root.addView(rowsBox, Ui.at(-1, dp(900), 0, dp(236))); // tall on purpose: with wrap_content the box stops at the screen edge and the lower rows were focusable but never drawn
         List<AppEntry> integ = new ArrayList<>();
         for (String[] role : dk.anttube.one.AppRepo.ROLES) { AppEntry e = host.apps().byRole.get(role[0]); if (e != null) integ.add(e); }
         AppEntry live = host.apps().byRole.get("livetv"); if (live != null) integ.add(live);
