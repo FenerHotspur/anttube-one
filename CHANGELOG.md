@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — new icon (2026-12-24)
+- New launcher icon and TV banner, drawn as vector and exported from the owner's icon set. The old files are in the tag `backup/icons-2026-12-24`.
+- No new APK yet: it has to be built and signed on the owner's laptop.
+
 ## v2.5 — stability (tested on an Android TV 14 emulator, not yet on the real TV)
 Old and new code ran through the same remote-control test (`tests/tv`): see the pull request for the results.
 - Apps installed or removed while another app is in front now show up when you return (before: only after a restart).
