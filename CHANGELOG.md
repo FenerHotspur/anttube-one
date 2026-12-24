@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased — new icon (2026-12-24)
-- New launcher icon and TV banner, drawn as vector and exported from the owner's icon set. The old files are in the tag `backup/icons-2026-12-24`.
+- New launcher icon and TV banner, drawn as vector and exported from the owner's icon set. The old files are in the history at commit `4e15ba8`.
 - No new APK yet: it has to be built and signed on the owner's laptop.
 
 ## v2.5 — stability (tested on an Android TV 14 emulator, not yet on the real TV)
