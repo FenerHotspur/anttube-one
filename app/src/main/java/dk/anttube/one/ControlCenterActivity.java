@@ -21,7 +21,7 @@ public class ControlCenterActivity extends Activity {
     static final String[] NAMES = {"Sources", "Audio", "Display", "Network", "System", "Performance"};
     static final int BG = 0xF20B0C0E, INK = 0xFFF0EEE9, MUTED = 0xFF8C8B88, LINE = 0xFF26272B;
 
-    private int accent; private TvSystem sys; private AppRepo apps;
+    private int accent; private TvSystem sys; private AppRepo apps = new AppRepo();
     private LinearLayout nav, detail; private ScrollView detailScroll; private TextView heading;
     private final List<View> navItems = new ArrayList<>();
     private int current = 0;
@@ -30,7 +30,6 @@ public class ControlCenterActivity extends Activity {
         super.onCreate(b);
         accent = getIntent().getIntExtra("accent", 0xFFE8B04A);
         sys = new TvSystem(this);
-        apps = AppRepo.load(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(BG);
 
@@ -70,6 +69,19 @@ public class ControlCenterActivity extends Activity {
         int start = 0; for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(want)) start = i;
         show(start);
         navItems.get(start).requestFocus();
+        // Reading every app name takes long on a weak TV: do it after the screen is up (only Sources needs it)
+        final android.content.Context app = getApplicationContext();
+        Bg.run(() -> {
+            final AppRepo r = AppRepo.load(app);
+            Bg.MAIN.post(() -> { if (isDestroyed()) return; apps = r; if ("sources".equals(IDS[current])) refresh(); });
+        });
+    }
+
+    /** Rebuilds the open section and keeps the focused row. */
+    private void refresh() {
+        View f = getCurrentFocus(); int pos = f == null ? -1 : detail.indexOfChild(f);
+        show(current);
+        if (pos >= 0 && detail.getChildCount() > 0) detail.getChildAt(Math.min(pos, detail.getChildCount() - 1)).requestFocus();
     }
 
     private void show(int idx) {

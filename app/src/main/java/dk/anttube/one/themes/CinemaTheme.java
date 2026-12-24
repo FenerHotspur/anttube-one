@@ -98,7 +98,7 @@ public final class CinemaTheme implements HomeTheme {
     }
 
     /** Integration slots in a fixed order; missing apps stay visible but clearly marked. */
-    private String[][] cinemaRoles() { return new String[][]{{"plex", "Plex"}, {"vhs", "VHS Store"}, {"anttube", "DanishAntTube"}, {"karinca", "KarıncaTube"}, {"karli", "Karlı Ekran"}, {"livetv", "Live TV"}}; }
+    private String[][] cinemaRoles() { return new String[][]{{"plex", "Plex"}, {"vhs", "VHS Store"}, {"anttube", "Holte Station"}, {"karinca", "KarıncaTube"}, {"karli", "Karlı Ekran"}, {"livetv", "Live TV"}}; }
     static final String PLEX_PKG = "com.plexapp.android";
 
     private void addRow(String name, List<AppEntry> apps, String[][] roles) {
@@ -189,9 +189,9 @@ public final class CinemaTheme implements HomeTheme {
         title.setText(e != null && !via ? e.label : label);
         heroEmpty.setText(e == null ? label + "\nnot installed" : "");
         boolean viaAntTube = e != null && e == vhsVia && "VHS Store".equals(label);
-        kicker.setText(e == null ? "NOT INSTALLED" : viaAntTube ? "INSIDE DANISHANTTUBE" : e.role != null ? "IN YOUR CINEMA" : "NOW SHOWING");
+        kicker.setText(e == null ? "NOT INSTALLED" : viaAntTube ? "INSIDE " + e.label.toUpperCase(java.util.Locale.ROOT) : e.role != null ? "IN YOUR CINEMA" : "NOW SHOWING");
         meta.setText(e == null ? ("Plex".equals(label) ? "Press OK to open Plex on Google Play. It appears here automatically once installed." : "It appears here automatically once installed.")
-                : viaAntTube ? "Opens DanishAntTube — choose VHS Store there (no direct link exists)." : e.pkg);
+                : viaAntTube ? "Opens " + e.label + " — choose VHS Store there (no direct link exists)." : e.pkg);
         if (pendingHero != null) h.removeCallbacks(pendingHero);
         if (e == heroFor) return;
         pendingHero = () -> {

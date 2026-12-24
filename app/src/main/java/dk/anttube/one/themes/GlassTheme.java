@@ -255,7 +255,7 @@ public final class GlassTheme implements HomeTheme {
         if (e.role == null) return e.tvNative ? "Opens " + e.label + " on this TV." : e.label + " · phone app (may need a mouse)";
         switch (e.role) {
             case "plex": return "Your Plex library and VHS collection.";
-            case "anttube": return "Danish retro TV · opens your installed DanishAntTube.";
+            case "anttube": return "Danish retro TV · opens your installed " + e.label + ".";
             case "karinca": return "Turkish retro TV · opens your installed KarıncaTube.";
             case "karli": return "Opens " + e.label + " (Karlı Ekran).";
             case "livetv": return "The TV's own Live TV.";

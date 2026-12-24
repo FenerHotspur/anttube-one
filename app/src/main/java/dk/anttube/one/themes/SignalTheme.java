@@ -76,7 +76,7 @@ public final class SignalTheme implements HomeTheme {
         String[][] secs = {{"AUDIO", "audio", "VOL · ARC · OUT"}, {"DISPLAY", "display", "MODE · HDR"}, {"NETWORK", "network", "WI-FI · ETH"},
                 {"SYSTEM", "system", "DEVICE · STORAGE"}, {"PERFORMANCE", "performance", "MEASURED"}, };
         for (String[] s : secs) ctl.add(tile(s[0], s[2], true, () -> host.openControlCenter(s[1])));
-        ctl.add(tile("THEMES", "5 INSTALLED", true, () -> host.openThemePicker()));
+        ctl.add(tile("THEMES", dk.anttube.one.Themes.IDS.length + " INSTALLED", true, () -> host.openThemePicker()));
         y = grid(ctl, x0, y, 4);
 
         y = section("APPLICATIONS", x0, y + 10);

@@ -24,6 +24,19 @@ def shot(n):
     with open(f"{OUT}/{n}.png", "wb") as f: f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 def start(extra=""): sh(f"am start -n {MAIN} {extra}"); time.sleep(2.5)
 def check(n, ok, info=""): res.append(ok); print(("PASS" if ok else "FAIL"), n, info, flush=True)
+def sheet():
+    """Small contact sheet in the log, so results can be read without downloading the artifact."""
+    try:
+        from PIL import Image
+        import base64, glob, io
+        fs = sorted(glob.glob(f"{OUT}/*.png")); W, H = 480, 270; im = Image.new("RGB", (W * 4, H * ((len(fs) + 3) // 4)))
+        for i, f in enumerate(fs):
+            try: im.paste(Image.open(f).convert("RGB").resize((W, H)), (i % 4 * W, i // 4 * H))
+            except Exception as e: print("SHEET skip", f, e)
+        b = io.BytesIO(); im.save(b, "JPEG", quality=62); d = base64.b64encode(b.getvalue()).decode()
+        print("SHEET files", " ".join(os.path.basename(f) for f in fs))
+        for i in range(0, len(d), 3000): print("SHEETDATA", d[i:i + 3000])
+    except ImportError: print("SHEET no Pillow")
 def theme(): m = re.search(r'name="theme">(\w+)<', sh(f"run-as {PK} cat shared_prefs/anttube_one.xml")); return m.group(1) if m else "original"
 def hold(code, s):                      # a real physical hold: the key goes up after the new window is in front
     adb("emu", "event", "send", f"EV_KEY:{code}:1"); time.sleep(s); adb("emu", "event", "send", f"EV_KEY:{code}:0")
@@ -44,16 +57,16 @@ for th in ["original", "blade", "play", "cinema", "signal", "glass"]:
     lost = 0
     for i in range(40):
         key(random.choice([19, 20, 20, 21, 22, 22]), d=.06)
-        if i % 10 == 9 and 'focused="true"' not in ui(): lost += 1
+        if i % 10 == 9 and 'focused="true"' not in ui(): lost += 1; shot(f"lost_{th}_{i}")
     check(f"theme {th}: 40 random D-pad keys", pid() == p0 and focus().startswith(PK) and lost == 0, f"focus lost {lost}x, window {focus()}")
     shot("nav_" + th)
 
 # an app installed while another app is in front (what the Play Store does)
 start("--es theme original"); a = total()
-sh("am start -a android.settings.SETTINGS"); time.sleep(3)
+key(3); time.sleep(3)      # HOME: the launcher is fully stopped (TV Settings is a see-through panel and is not enough)
 adb("install", "-r", PROBE); time.sleep(2); start(); time.sleep(1.5); b = total()
 check("app installed in background appears", b == a + 1, f"{a} -> {b}")
-sh("am start -a android.settings.SETTINGS"); time.sleep(3); adb("uninstall", "test.probe.app"); time.sleep(2); start(); time.sleep(1.5); c = total()
+key(3); time.sleep(3); adb("uninstall", "test.probe.app"); time.sleep(2); start(); time.sleep(1.5); c = total()
 check("app removed in background disappears", c == a, f"{a} -> {c}")
 
 # package change while the theme picker is open must not steal the focus
@@ -81,4 +94,4 @@ t1 = threads(); check("no thread leak after 6 reopenings", t1 <= t0 + 1, f"{t0} 
 m = re.search(r"TOTAL PSS:\s+(\d+)", sh(f"dumpsys meminfo {PK}")); print("INFO memory PSS KB", m.group(1) if m else "?")
 log = adb("logcat", "-d", "-v", "brief"); open(f"{OUT}/logcat.txt", "w").write(log)
 check("no crash, no ANR", "FATAL EXCEPTION" not in log and f"ANR in {PK}" not in log)
-print(f"RESULT {sum(res)} PASS / {len(res) - sum(res)} FAIL"); sys.exit(0 if all(res) else 1)
+sheet(); print(f"RESULT {sum(res)} PASS / {len(res) - sum(res)} FAIL"); sys.exit(0 if all(res) else 1)

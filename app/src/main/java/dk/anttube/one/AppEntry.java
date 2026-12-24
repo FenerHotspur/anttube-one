@@ -9,11 +9,11 @@ public final class AppEntry {
     public final String label;
     public final ComponentName component;
     public final boolean tvNative;     // has a LEANBACK_LAUNCHER entry
-    public final long installedAt;
+    public final long installedAt, updatedAt;
     public String role;                // "plex", "anttube", "karinca", "karli", "vhs", "livetv" or null
 
-    AppEntry(String pkg, String label, ComponentName c, boolean tvNative, long installedAt) {
-        this.pkg = pkg; this.label = label; this.component = c; this.tvNative = tvNative; this.installedAt = installedAt;
+    AppEntry(String pkg, String label, ComponentName c, boolean tvNative, long installedAt, long updatedAt) {
+        this.pkg = pkg; this.label = label; this.component = c; this.tvNative = tvNative; this.installedAt = installedAt; this.updatedAt = updatedAt;
     }
 
     public Intent launchIntent() {

@@ -78,6 +78,8 @@ public class AppSwitcherActivity extends Activity {
     private final List<TextView> buttons = new ArrayList<>();
     private int sel = 0, row = 0, btn = 0;
     private boolean busy = true, usageAccess, okLong, destroyed;
+    /** The key was pressed down in THIS window. Holding MENU opens the switcher, and the release then lands here. */
+    private boolean okDown, closeDown;
     private IconCache icons; private Prefs prefs; private TvSystem sys;
     private long openedAt;
     private final Runnable clearStatus = () -> { if (status != null) status.setText(""); };
@@ -389,7 +391,8 @@ public class AppSwitcherActivity extends Activity {
         boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
         if (code == KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
         if (code == KeyEvent.KEYCODE_MENU || (code != 0 && code == keyCodeFor(prefs.get("switcher_key", "none")))) {
-            if (e.getAction() == KeyEvent.ACTION_UP) { finish(); overridePendingTransition(0, 0); }   // same key closes it again
+            if (e.getAction() == KeyEvent.ACTION_DOWN) { if (e.getRepeatCount() == 0) closeDown = true; }
+            else if (closeDown) { finish(); overridePendingTransition(0, 0); }   // same key closes it again
             return true;
         }
         if (!ok && code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT
@@ -397,11 +400,11 @@ public class AppSwitcherActivity extends Activity {
         Perf.I.onKey();
         if (ok) {                                       // tap = open, hold = App info (Force stop)
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
-                if (e.getRepeatCount() == 0) okLong = false;
-                else if (!okLong && row == 0 && !items.isEmpty() && !busy) { okLong = true; appInfo(items.get(sel)); }
+                if (e.getRepeatCount() == 0) { okLong = false; okDown = true; }
+                else if (okDown && !okLong && row == 0 && !items.isEmpty() && !busy) { okLong = true; appInfo(items.get(sel)); }
                 return true;
             }
-            if (e.getAction() == KeyEvent.ACTION_UP && !okLong && !busy) activate();
+            if (e.getAction() == KeyEvent.ACTION_UP) { boolean mine = okDown; okDown = false; if (mine && !okLong && !busy) activate(); }
             return true;
         }
         if (e.getAction() != KeyEvent.ACTION_DOWN || busy) return true;

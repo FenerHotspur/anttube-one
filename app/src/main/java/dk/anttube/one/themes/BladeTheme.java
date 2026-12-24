@@ -186,7 +186,7 @@ public final class BladeTheme implements HomeTheme {
                     if (e != null) out.add(new Row(e.label, roleDesc(e), e, 0, () -> host.launch(e)));
                     else if ("vhs".equals(role[0]) && a.vhsIsInsideAntTube()) {
                         final AppEntry at = a.byRole.get("anttube");
-                        out.add(new Row("VHS Store", "Part of DanishAntTube (no direct link).\nOpens DanishAntTube - choose VHS Store there.", at, 0, () -> host.launch(at)));
+                        out.add(new Row("VHS Store", "Part of " + at.label + " (no direct link).\nOpens " + at.label + " - choose VHS Store there.", at, 0, () -> host.launch(at)));
                     } else out.add(new Row(role[1], "Not installed on this TV.\nIt appears here automatically once installed.", null, 3, null));
                 }
                 for (AppEntry e : a.favourites(host.recents(), 10)) if (e.role == null) out.add(new Row(e.label, roleDesc(e), e, 0, () -> host.launch(e)));
@@ -215,7 +215,7 @@ public final class BladeTheme implements HomeTheme {
                 out.add(new Row("Network", "Wi-Fi / Ethernet status and settings.", null, 2, () -> host.openControlCenter("network")));
                 out.add(new Row("System", "Device, memory, storage, Android settings.", null, 1, () -> host.openControlCenter("system")));
                 out.add(new Row("Performance", "Measured startup, memory and frame data.", null, 2, () -> host.openControlCenter("performance")));
-                out.add(new Row("Themes", "Switch between the five ANTTUBE ONE themes.", null, 1, () -> host.openThemePicker()));
+                out.add(new Row("Themes", "Switch between the " + dk.anttube.one.Themes.IDS.length + " ANTTUBE ONE themes.", null, 1, () -> host.openThemePicker()));
         }
         return out;
     }
@@ -224,7 +224,7 @@ public final class BladeTheme implements HomeTheme {
         if (e.role == null) return "Open " + e.label + ".";
         switch (e.role) {
             case "plex": return "Your Plex library and VHS collection.\nOpens the Plex app.";
-            case "anttube": return "Danish retro TV.\nOpens your installed DanishAntTube.";
+            case "anttube": return "Danish retro TV.\nOpens your installed " + e.label + ".";
             case "karinca": return "Turkish retro TV.\nOpens your installed KarıncaTube.";
             case "karli": return "Opens Karlı Ekran.";
             case "vhs": return "Your VHS Video Store.";

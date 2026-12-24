@@ -52,6 +52,7 @@ public final class IconCache {
         if (hit != null) { sink.onBitmap(hit); return; }
         if (kind == BANNER && noBanner.contains(e.pkg)) return; // known: no banner
         final int gen = generation;
+        if (io.isShutdown()) return;
         io.execute(() -> {
             if (gen != generation) return;
             Bitmap b = render(e, kind, w, h);
@@ -74,6 +75,7 @@ public final class IconCache {
         if (hit != null) { sink.on(hit, true); return; }
         if (noBanner.contains(e.pkg)) { Bitmap ih2 = cache.get(ik); if (ih2 != null) { sink.on(ih2, false); return; } }
         final int gen = generation;
+        if (io.isShutdown()) return;
         io.execute(() -> {
             if (gen != generation) return;
             Bitmap b = noBanner.contains(e.pkg) ? null : render(e, BANNER, bw, bh);
