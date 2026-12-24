@@ -21,6 +21,6 @@ echo sdk.dir=%SDKP%> local.properties
 call gradlew.bat --no-daemon assembleRelease -Pcsdk=%CSDK% -Pbtools=%BT% >> "%LOG%" 2>&1
 if errorlevel 1 (echo BUILD FAILED >> "%LOG%" & echo === BITTI === >> "%LOG%" & exit /b 1)
 if not exist release mkdir release
-copy /y app\build\outputs\apk\release\app-release.apk release\AntTubeOne-2.4.apk >> "%LOG%"
+copy /y app\build\outputs\apk\release\app-release.apk release\AntTubeOne-2.5.apk >> "%LOG%"
 echo BUILD OK >> "%LOG%"
 echo === BITTI === >> "%LOG%"

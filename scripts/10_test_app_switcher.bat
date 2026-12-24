@@ -1,5 +1,5 @@
 @echo off
-rem Build v2.4 and test the App Switcher on the TV over ADB. Installs/opens only normal apps; changes no settings
+rem Build v2.5 and test the App Switcher on the TV over ADB. Installs/opens only normal apps; changes no settings
 rem except granting ANTTUBE ONE "Usage access" (undo: adb shell appops set dk.anttube.one GET_USAGE_STATS default).
 chcp 65001 >nul
 call "%~dp0_env.bat"
@@ -12,7 +12,7 @@ call "%~dp01_build.bat"
 if errorlevel 1 (echo BUILD FAILED> test\SW_DONE.txt & exit /b 1)
 echo === %DATE% %TIME% === > "%L%"
 "%ADB%" connect %TV% >> "%L%" 2>&1
-%S% install -r release\AntTubeOne-2.4.apk >> "%L%" 2>&1
+%S% install -r release\AntTubeOne-2.5.apk >> "%L%" 2>&1
 %S% logcat -c
 echo --- grant usage access >> "%L%"
 %S% shell appops set %PK% GET_USAGE_STATS allow >> "%L%" 2>&1
@@ -91,7 +91,7 @@ timeout /t 2 /nobreak >nul
 call :shot tiles_glass_drawer
 %S% shell input keyevent 19
 timeout /t 1 /nobreak >nul
-call "%~dp04_benchmark.bat" release\AntTubeOne-2.4.apk v2.4
+call "%~dp04_benchmark.bat" release\AntTubeOne-2.5.apk v2.5
 echo DONE %DATE% %TIME%> test\SW_DONE.txt
 exit /b 0
 

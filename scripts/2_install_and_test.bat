@@ -11,7 +11,7 @@ echo === %DATE% %TIME% === > "%LOG%"
 %S% shell getprop ro.product.model >> "%LOG%"
 %S% shell getprop ro.build.version.release >> "%LOG%"
 %S% shell getprop ro.product.cpu.abi >> "%LOG%"
-%S% install -r release\AntTubeOne-2.4.apk >> "%LOG%" 2>&1
+%S% install -r release\AntTubeOne-2.5.apk >> "%LOG%" 2>&1
 %S% logcat -c
 echo --- cold start >> "%LOG%"
 %S% shell am force-stop %PK%

@@ -86,7 +86,7 @@ public final class CinemaTheme implements HomeTheme {
         root.addView(meta, Ui.at(dp(420), -2, dp(56), dp(196)));
 
         rowsBox = new LinearLayout(c); rowsBox.setOrientation(LinearLayout.VERTICAL); rowsBox.setClipChildren(false);
-        root.addView(rowsBox, Ui.at(-1, -2, 0, dp(306)));
+        root.addView(rowsBox, Ui.at(-1, dp(900), 0, dp(306))); // tall on purpose: with wrap_content the box stops at the screen edge and the lower rows were focusable but never drawn
         AppRepo a = host.apps();
         List<AppEntry> cont = a.recents(host.recents(), 10, false);
         if (!cont.isEmpty()) addRow("Continue", cont, null);
@@ -98,7 +98,7 @@ public final class CinemaTheme implements HomeTheme {
     }
 
     /** Integration slots in a fixed order; missing apps stay visible but clearly marked. */
-    private String[][] cinemaRoles() { return new String[][]{{"plex", "Plex"}, {"vhs", "VHS Store"}, {"anttube", "DanishAntTube"}, {"karinca", "KarıncaTube"}, {"karli", "Karlı Ekran"}, {"livetv", "Live TV"}}; }
+    private String[][] cinemaRoles() { return new String[][]{{"plex", "Plex"}, {"vhs", "VHS Store"}, {"anttube", "Holte Station"}, {"karinca", "KarıncaTube"}, {"karli", "Karlı Ekran"}, {"livetv", "Live TV"}}; }
     static final String PLEX_PKG = "com.plexapp.android";
 
     private void addRow(String name, List<AppEntry> apps, String[][] roles) {
@@ -142,7 +142,7 @@ public final class CinemaTheme implements HomeTheme {
             });
         } else {
             LinearLayout fb = new LinearLayout(c); fb.setOrientation(LinearLayout.VERTICAL); fb.setGravity(Gravity.CENTER);
-            fb.addView(Ui.text(c, label, 12, 0x99F3ECE2, Ui.SERIF));
+            fb.addView(Ui.text(c, label, 12, 0x99F3ECE2, Ui.SERIF), Ui.lin(-2, -2, 0, 0, 0, 0));
             fb.addView(Ui.text(c, "not installed", 9.5f, 0x99F3ECE2, Ui.REG), Ui.lin(-2, -2, 0, dp(4), 0, 0));
             f.addView(fb, new FrameLayout.LayoutParams(-1, -1));
             f.setBackground(Ui.round(0xFF100C12, 3, 0xFF2A2430, 1)); // dimmed by colour, not view alpha (alpha + outline clip cut the text)
@@ -189,9 +189,9 @@ public final class CinemaTheme implements HomeTheme {
         title.setText(e != null && !via ? e.label : label);
         heroEmpty.setText(e == null ? label + "\nnot installed" : "");
         boolean viaAntTube = e != null && e == vhsVia && "VHS Store".equals(label);
-        kicker.setText(e == null ? "NOT INSTALLED" : viaAntTube ? "INSIDE DANISHANTTUBE" : e.role != null ? "IN YOUR CINEMA" : "NOW SHOWING");
+        kicker.setText(e == null ? "NOT INSTALLED" : viaAntTube ? "INSIDE " + e.label.toUpperCase(java.util.Locale.ROOT) : e.role != null ? "IN YOUR CINEMA" : "NOW SHOWING");
         meta.setText(e == null ? ("Plex".equals(label) ? "Press OK to open Plex on Google Play. It appears here automatically once installed." : "It appears here automatically once installed.")
-                : viaAntTube ? "Opens DanishAntTube — choose VHS Store there (no direct link exists)." : e.pkg);
+                : viaAntTube ? "Opens " + e.label + " — choose VHS Store there (no direct link exists)." : e.pkg);
         if (pendingHero != null) h.removeCallbacks(pendingHero);
         if (e == heroFor) return;
         pendingHero = () -> {
@@ -221,7 +221,9 @@ public final class CinemaTheme implements HomeTheme {
         float ty = -Math.max(0, Math.min(i, rows.size() - 1) - 1) * dp(ROW_PITCH) - (i >= 2 ? dp(40) : 0);
         rowsBox.animate().translationY(ty).setDuration(200).start();
         float fa = i >= 2 ? 0f : 1f;
-        if (fa != featuredTarget) { featuredTarget = fa; featured.animate().alpha(fa).setDuration(200).withLayer().start(); } // track the target, not getAlpha(): a queued fade may not have started yet
+        if (fa != featuredTarget) { featuredTarget = fa; featured.animate().alpha(fa).setDuration(200).withLayer().start();
+            for (View t : new View[]{kicker, title, meta}) t.animate().alpha(fa).setDuration(160).start(); } // the rows slide up here: no text under them
+        // track the target, not getAlpha(): a queued fade may not have started yet
     }
 
     private int rowOf(View f) { for (int i = 0; i < rows.size(); i++) if (rows.get(i).owns(f)) return i; return -1; }

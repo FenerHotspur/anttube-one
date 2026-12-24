@@ -78,14 +78,14 @@ public final class OriginalTheme implements HomeTheme {
 
         // rows: Integrated · Favourites · All applications (vertical carousel, 2 rows visible)
         rowsBox = new LinearLayout(c); rowsBox.setOrientation(LinearLayout.VERTICAL); rowsBox.setClipChildren(false);
-        root.addView(rowsBox, Ui.at(-1, -2, 0, dp(236)));
+        root.addView(rowsBox, Ui.at(-1, dp(900), 0, dp(236))); // tall on purpose: with wrap_content the box stops at the screen edge and the lower rows were focusable but never drawn
         List<AppEntry> integ = new ArrayList<>();
         for (String[] role : dk.anttube.one.AppRepo.ROLES) { AppEntry e = host.apps().byRole.get(role[0]); if (e != null) integ.add(e); }
         AppEntry live = host.apps().byRole.get("livetv"); if (live != null) integ.add(live);
         if (!integ.isEmpty()) addRow("Integrated", integ, 176, 99);
         List<AppEntry> fav = new ArrayList<>();
         for (AppEntry e : host.apps().favourites(host.recents(), 20)) if (!integ.contains(e)) fav.add(e);
-        addRow("Favourites", fav, 176, 99);
+        if (!fav.isEmpty()) addRow("Favourites", fav, 176, 99); // an empty row would trap the remote
         addRow("All applications · " + host.apps().all.size(), new ArrayList<>(host.apps().all), 128, 72);
         tick();
         return root;
@@ -155,7 +155,7 @@ public final class OriginalTheme implements HomeTheme {
 
     private String sub(AppEntry e) {
         if ("plex".equals(e.role)) return "Plex · your library and VHS collection";
-        if ("anttube".equals(e.role)) return "DanishAntTube · opens your installed app, untouched";
+        if ("anttube".equals(e.role)) return e.label + " · opens your installed app, untouched";
         if ("karinca".equals(e.role)) return "KarıncaTube · opens your installed app, untouched";
         return e.pkg;
     }

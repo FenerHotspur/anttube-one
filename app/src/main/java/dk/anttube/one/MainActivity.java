@@ -31,7 +31,7 @@ public class MainActivity extends Activity implements Host {
     private TvSystem sys;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean firstFrameDone; private long resumeAt; private long backAt;
-    private boolean appsDirty = true;
+    private int pkgSeq = -1; // PackageManager change counter at the last look (API 26+)
     private final java.util.concurrent.ExecutorService loader = Executors.newSingleThreadExecutor();
 
     private final Runnable minute = new Runnable() { @Override public void run() {
@@ -40,8 +40,13 @@ public class MainActivity extends Activity implements Host {
     }};
 
     private final BroadcastReceiver pkgReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { appsDirty = true; icons.packagesChanged(); reloadApps(false); }
+        @Override public void onReceive(Context c, Intent i) {
+            // one update sends REMOVED + ADDED + CHANGED: wait for the last one, then look once
+            ui.removeCallbacks(pkgChanged); ui.postDelayed(pkgChanged, 600);
+        }
     };
+
+    private final Runnable pkgChanged = () -> reloadApps(false);
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -79,8 +84,37 @@ public class MainActivity extends Activity implements Host {
 
     private void reloadApps(final boolean first) {
         loader.execute(() -> {
+            final int seq = first ? changeSequence() : pkgSeq;
             final AppRepo r = AppRepo.load(getApplicationContext());
-            ui.post(() -> { apps = r; appsDirty = false; applyTheme(prefs.theme(), first); });
+            ui.post(() -> {
+                if (isDestroyed()) return;
+                if (first) pkgSeq = seq;
+                else if (r.sameAs(apps)) return; // e.g. a system component was toggled: keep the screen and the focus
+                else icons.packagesChanged();
+                apps = r; applyTheme(prefs.theme(), first);
+            });
+        });
+    }
+
+    /** Current package change counter, or -1 when Android has none (below 8.0). */
+    private int changeSequence() {
+        if (android.os.Build.VERSION.SDK_INT < 26) return -1;
+        try {
+            android.content.pm.ChangedPackages p = getPackageManager().getChangedPackages(0);
+            return p == null ? 0 : p.getSequenceNumber();
+        } catch (RuntimeException e) { return -1; }
+    }
+
+    /**
+     * Apps installed or removed while another app was in front (Play Store): the receiver only listens while
+     * this screen is visible, so ask Android what changed since the last look. One cheap call, no polling.
+     */
+    private void checkPackages() {
+        if (theme == null) return; // first load still running
+        if (pkgSeq < 0) { reloadApps(false); return; }
+        loader.execute(() -> {
+            final int now = changeSequence();
+            ui.post(() -> { if (!isDestroyed() && now != pkgSeq) { pkgSeq = now; reloadApps(false); } });
         });
     }
 
@@ -94,7 +128,7 @@ public class MainActivity extends Activity implements Host {
         View v = theme.build(this);
         stage.addView(v, new FrameLayout.LayoutParams(-1, -1));
         stage.post(() -> {
-            theme.focusDefault();
+            if (picker == null) theme.focusDefault(); // the open theme picker keeps the focus
             if (!first) {
                 Perf.I.lastThemeSwitchMs = SystemClock.uptimeMillis() - t0; Perf.I.lastThemeId = id;
                 Perf.I.log("theme switch → " + id + " " + Perf.I.lastThemeSwitchMs + " ms");
@@ -187,6 +221,7 @@ public class MainActivity extends Activity implements Host {
         View prev = (View) picker.getTag();
         root.removeView(picker); picker = null;
         if (restore != null) restore.requestFocus(); else if (prev != null && prev.isAttachedToWindow()) prev.requestFocus();
+        else if (theme != null) theme.focusDefault(); // the home screen was rebuilt behind the picker
     }
 
     // ---------------- keys ----------------
@@ -244,6 +279,7 @@ public class MainActivity extends Activity implements Host {
         f.addAction(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED); f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         registerReceiver(pkgReceiver, f);
+        checkPackages();
     }
     @Override protected void onResume() {
         super.onResume();
@@ -263,5 +299,10 @@ public class MainActivity extends Activity implements Host {
         if (level >= TRIM_MEMORY_UI_HIDDEN) icons.trim();
         if (level >= TRIM_MEMORY_MODERATE) Ui.dropResImages();
     }
-    @Override protected void onDestroy() { if (theme != null) theme.release(); super.onDestroy(); }
+    @Override protected void onDestroy() {
+        ui.removeCallbacksAndMessages(null);
+        if (theme != null) theme.release();
+        loader.shutdownNow(); icons.shutdown(); // before: two threads were left behind each time the launcher was closed
+        super.onDestroy();
+    }
 }

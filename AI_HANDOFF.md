@@ -10,7 +10,7 @@ Lightweight Android TV launcher (~200 KB): six themes, App Switcher, Control Cen
 - `scripts/` — build/install helpers · `downloads/` — released APKs · `docs/` — images
 
 ## Build / test
-`gradlew assembleDebug`, install with `adb install -r`. Tested on a 1.8 GB Thomson Android TV (Android 14, 32-bit ARM). No automated tests.
+`gradlew assembleDebug`, install with `adb install -r`. Tested on a 1.8 GB Thomson Android TV (Android 14, 32-bit ARM). Automated: `tests/tv` drives the launcher on an Android TV emulator in GitHub Actions ("TV emulator test"); never run it on the owner's TV (it installs and removes a probe app).
 
 ## Known limitations
 Tuned for low-memory TVs; keep the no-dependency rule (APK size is a feature).

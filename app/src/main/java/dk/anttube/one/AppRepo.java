@@ -23,7 +23,7 @@ public final class AppRepo {
     /** Integration targets the user cares about, matched by package or visible label. */
     public static final String[][] ROLES = {
             {"plex", "Plex", "com.plexapp.android"},
-            {"anttube", "DanishAntTube", "anttube"},
+            {"anttube", "Holte Station", "anttube"},
             {"karinca", "KarıncaTube", "karinca"},
             {"karli", "Karlı Ekran", "karli"},
             {"vhs", "VHS Store", "vhs"},
@@ -36,8 +36,8 @@ public final class AppRepo {
         PackageManager pm = ctx.getPackageManager();
         Map<String, AppEntry> map = new HashMap<>();
         // install times for all visible packages in ONE binder call (before: one call per app)
-        Map<String, Long> installed = new HashMap<>();
-        try { for (android.content.pm.PackageInfo pi : pm.getInstalledPackages(0)) installed.put(pi.packageName, pi.firstInstallTime); }
+        Map<String, long[]> installed = new HashMap<>(); // {first install, last update}
+        try { for (android.content.pm.PackageInfo pi : pm.getInstalledPackages(0)) installed.put(pi.packageName, new long[]{pi.firstInstallTime, pi.lastUpdateTime}); }
         catch (Throwable t) { installed = null; } // fall back to per-package lookups below
         collect(ctx, pm, Intent.CATEGORY_LEANBACK_LAUNCHER, true, map, installed);
         collect(ctx, pm, Intent.CATEGORY_LAUNCHER, false, map, installed);
@@ -56,20 +56,31 @@ public final class AppRepo {
         return r;
     }
 
-    private static void collect(Context ctx, PackageManager pm, String cat, boolean tv, Map<String, AppEntry> out, Map<String, Long> installed) {
+    private static void collect(Context ctx, PackageManager pm, String cat, boolean tv, Map<String, AppEntry> out, Map<String, long[]> installed) {
         Intent q = new Intent(Intent.ACTION_MAIN).addCategory(cat);
         List<ResolveInfo> list = pm.queryIntentActivities(q, 0);
         for (ResolveInfo ri : list) {
             String pkg = ri.activityInfo.packageName;
             if (pkg.equals(ctx.getPackageName()) || out.containsKey(pkg)) continue;
-            long inst = 0;
-            Long known = installed == null ? null : installed.get(pkg);
-            if (known != null) inst = known;
-            else try { inst = pm.getPackageInfo(pkg, 0).firstInstallTime; } catch (Exception ignored) {}
+            long[] times = installed == null ? null : installed.get(pkg);
+            if (times == null) {
+                times = new long[2];
+                try { android.content.pm.PackageInfo pi = pm.getPackageInfo(pkg, 0); times[0] = pi.firstInstallTime; times[1] = pi.lastUpdateTime; } catch (Exception ignored) {}
+            }
             CharSequence lbl = ri.loadLabel(pm);
             out.put(pkg, new AppEntry(pkg, lbl == null ? pkg : lbl.toString(),
-                    new android.content.ComponentName(pkg, ri.activityInfo.name), tv, inst));
+                    new android.content.ComponentName(pkg, ri.activityInfo.name), tv, times[0], times[1]));
         }
+    }
+
+    /** True when both lists would draw the same home screen (same apps, names and versions). */
+    public boolean sameAs(AppRepo o) {
+        if (o == null || o.all.size() != all.size()) return false;
+        for (int i = 0; i < all.size(); i++) {
+            AppEntry a = all.get(i), b = o.all.get(i);
+            if (!a.component.equals(b.component) || !a.label.equals(b.label) || a.tvNative != b.tvNative || a.updatedAt != b.updatedAt) return false;
+        }
+        return true;
     }
 
     /** Turkish/Danish-safe lowercase without diacritics: "Karıncatube" -> "karincatube". */
