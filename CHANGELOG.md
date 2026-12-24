@@ -1,13 +1,13 @@
 # Changelog
 
 ## v2.5 — stability (tested on an Android TV 14 emulator, not yet on the real TV)
-Old and new code ran through the same remote-control test (`tests/tv`): v2.4 failed 6 checks, see the pull request for v2.5.
+Old and new code ran through the same remote-control test (`tests/tv`): see the pull request for the results.
 - Apps installed or removed while another app is in front now show up when you return (before: only after a restart).
 - An install no longer steals the focus from the open theme picker (before: OK then opened a random app).
 - A system component change no longer rebuilds the home screen and moves the focus.
 - Cinema: the Control Center / Themes buttons under the rows were selectable but never drawn; title no longer lies over the rows.
 - Blade: the selected row is readable (dark text on the light bar).
-- App Switcher ignores the release of a key that was pressed in another window (holding MENU).
+- App Switcher ignores the release of a key that was pressed in another window (holding MENU). Not reproduced on the emulator; check with the real remote.
 - No threads left behind when the launcher is closed; Control Center opens before it reads the app names.
 - Texts: Holte Station instead of DanishAntTube, six themes instead of five.
 
