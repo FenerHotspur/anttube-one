@@ -24,6 +24,11 @@ def shot(n):
     with open(f"{OUT}/{n}.png", "wb") as f: f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 def start(extra=""): sh(f"am start -n {MAIN} {extra}"); time.sleep(2.5)
 def check(n, ok, info=""): res.append(ok); print(("PASS" if ok else "FAIL"), n, info, flush=True)
+def visible():
+    """The focused element is on the screen and at least 20 px high (focus must never be somewhere you can't see)."""
+    m = re.search(r'focused="true"[^>]*?bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', ui())
+    if not m: return False
+    a, b, c, d = map(int, m.groups()); return c > a and d - b >= 20 and b >= 0 and d <= 1080
 def sheet():
     """Small contact sheet in the log, so results can be read without downloading the artifact."""
     try:
@@ -38,8 +43,13 @@ def sheet():
         for i in range(0, len(d), 3000): print("SHEETDATA", d[i:i + 3000])
     except ImportError: print("SHEET no Pillow")
 def theme(): m = re.search(r'name="theme">(\w+)<', sh(f"run-as {PK} cat shared_prefs/anttube_one.xml")); return m.group(1) if m else "original"
-def hold(code, s):                      # a real physical hold: the key goes up after the new window is in front
-    adb("emu", "event", "send", f"EV_KEY:{code}:1"); time.sleep(s); adb("emu", "event", "send", f"EV_KEY:{code}:0")
+def hold(code, s):
+    """A real hold through the input device: the key goes up after the new window is in front."""
+    adb("root"); time.sleep(3); adb("wait-for-device"); dev = None
+    for blk in re.split(r"add device \d+: ", sh("getevent -pl")):
+        if re.search(r"\bKEY_MENU\b", blk): dev = blk.split()[0]; break
+    print("INFO hold device", dev)
+    if dev: sh(f"sendevent {dev} 1 {code} 1; sendevent {dev} 0 0 0; sleep {s}; sendevent {dev} 1 {code} 0; sendevent {dev} 0 0 0")
 def total():
     m = re.search(r"ALL APPLICATIONS · (\d+)", ui()); return int(m.group(1)) if m else -1
 
@@ -61,6 +71,14 @@ for th in ["original", "blade", "play", "cinema", "signal", "glass"]:
     check(f"theme {th}: 40 random D-pad keys", pid() == p0 and focus().startswith(PK) and lost == 0, f"focus lost {lost}x, window {focus()}")
     shot("nav_" + th)
 
+for th in ["original", "blade", "play", "cinema", "signal", "glass"]:   # walk to the bottom and back up
+    start(f"--es theme {th}"); bad = []
+    for i, k in enumerate([20] * 6 + [19] * 6):
+        key(k); time.sleep(.3)
+        if not visible(): bad.append(i)
+        if i == 5: shot("bottom_" + th)
+    check(f"theme {th}: focus visible on every row", not bad, f"hidden at steps {bad}")
+
 # an app installed while another app is in front (what the Play Store does)
 start("--es theme original"); a = total()
 key(3); time.sleep(3)      # HOME: the launcher is fully stopped (TV Settings is a see-through panel and is not enough)
@@ -75,7 +93,7 @@ check("theme picker keeps focus during an install", theme() == "blade" and focus
 adb("uninstall", "test.probe.app"); time.sleep(2)
 
 # holding MENU for real
-start("--es theme original"); hold("KEY_MENU", 1.6); time.sleep(1.5)
+start("--es theme original"); hold(139, 1.6); time.sleep(1.5)
 check("hold MENU: switcher stays open after release", "AppSwitcher" in focus(), focus()); shot("switcher")
 key(4); time.sleep(1)
 sh(f"am start -n {PK}/.AppSwitcherActivity"); time.sleep(2); key(82); time.sleep(1)
