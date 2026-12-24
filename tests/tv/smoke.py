@@ -45,11 +45,13 @@ def sheet():
 def theme(): m = re.search(r'name="theme">(\w+)<', sh(f"run-as {PK} cat shared_prefs/anttube_one.xml")); return m.group(1) if m else "original"
 def hold(code, s):
     """A real hold through the input device: the key goes up after the new window is in front."""
-    adb("root"); time.sleep(3); adb("wait-for-device"); dev = None
+    print("INFO root:", adb("root").strip()); time.sleep(3); adb("wait-for-device"); devs = []
     for blk in re.split(r"add device \d+: ", sh("getevent -pl")):
-        if re.search(r"\bKEY_MENU\b", blk): dev = blk.split()[0]; break
-    print("INFO hold device", dev)
-    if dev: sh(f"sendevent {dev} 1 {code} 1; sendevent {dev} 0 0 0; sleep {s}; sendevent {dev} 1 {code} 0; sendevent {dev} 0 0 0")
+        if re.search(r"\bKEY_MENU\b", blk): devs.append((blk.split()[0], (re.search(r'name:\s+"([^"]*)"', blk) or [0, "?"])[1]))
+    print("INFO hold devices", devs)
+    for dev, _ in devs[:1]:
+        r = subprocess.run(["adb", "shell", f"sendevent {dev} 1 {code} 1; sendevent {dev} 0 0 0; sleep {s}; dumpsys window | grep mCurrentFocus; sendevent {dev} 1 {code} 0; sendevent {dev} 0 0 0"], capture_output=True, text=True)
+        print("INFO while held:", (r.stdout + r.stderr).strip()[:300])
 def total():
     m = re.search(r"ALL APPLICATIONS · (\d+)", ui()); return int(m.group(1)) if m else -1
 
